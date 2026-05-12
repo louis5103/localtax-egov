@@ -69,23 +69,10 @@ public class LoginController {
 
         // [학습] 이미 로그인된 사용자가 /login.do에 접근하면 메인으로 이동
         //        context-security.xml의 <form-login> 설정만으로는 이 처리가 안 될 수 있음
-        if (loginVO != null) {
+        if (loginVO != null && loginVO.getUserId() != null && !loginVO.getUserId().isEmpty()) {
             log.debug("이미 인증된 사용자 로그인 페이지 접근 → 메인으로 리다이렉트: userId={}", loginVO.getUserId());
             return "redirect:/main.do";
         }
-
-        // Spring Security 인증 실패 시 ?error=true 파라미터 전달됨
-        if ("true".equals(error)) {
-            model.addAttribute("errorMsg", "아이디 또는 비밀번호가 올바르지 않습니다.");
-            log.debug("로그인 실패 메시지 표시");
-        }
-
-        // 로그아웃 후 ?logout=true 파라미터 전달됨
-        if ("true".equals(logout)) {
-            model.addAttribute("infoMsg", "로그아웃 되었습니다.");
-            log.debug("로그아웃 완료 메시지 표시");
-        }
-
         return "login/login";
     }
 
