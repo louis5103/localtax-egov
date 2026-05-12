@@ -9,15 +9,15 @@
 
     <!-- Root Context (Service, DAO, DataSource, Transaction) -->
     <context-param>
-        <param-name>contextConfigLocation</param-name>
+    <param-name>contextConfigLocation</param-name>
         <param-value>
-            classpath*:spring/context-common.xml
-            classpath*:spring/context-datasource.xml
-            classpath*:spring/context-mapper.xml
-            classpath*:spring/context-transaction.xml
-            classpath*:spring/context-idgen.xml
-            classpath*:spring/context-properties.xml
-            classpath*:spring/context-security.xml
+            classpath*:**/spring/context-common.xml
+            classpath*:**/spring/context-datasource.xml
+            classpath*:**/spring/context-mapper.xml
+            classpath*:**/spring/context-transaction.xml
+            classpath*:**/spring/context-idgen.xml
+            classpath*:**/spring/context-properties.xml
+            classpath*:**/spring/context-security.xml
         </param-value>
     </context-param>
 
