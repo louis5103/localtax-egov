@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+    <Appenders>
+        <Console name="console" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss} [%-5level] %logger{36} - %msg%n"/>
+        </Console>
+    </Appenders>
+    <Loggers>
+        <!-- eGovFrame 4.x 런타임 로거 (3.x: egovframework 패키지) -->
+        <Logger name="org.egovframe.rte" level="DEBUG" additivity="false">
+            <AppenderRef ref="console"/>
+        </Logger>
+        <!-- eGovFrame 공통컴포넌트 로거 (패키지 변경 없음) -->
+        <Logger name="egovframework" level="DEBUG" additivity="false">
+            <AppenderRef ref="console"/>
+        </Logger>
+        <!-- 프로젝트 로거 -->
+        <Logger name="kr.go.seoul.localtax" level="DEBUG" additivity="false">
+            <AppenderRef ref="console"/>
+        </Logger>
+        <!-- MyBatis SQL 로거 -->
+        <Logger name="kr.go.seoul.localtax.*.mapper" level="DEBUG" additivity="false">
+            <AppenderRef ref="console"/>
+        </Logger>
+        <!-- Spring 로거 -->
+        <Logger name="org.springframework" level="WARN" additivity="false">
+            <AppenderRef ref="console"/>
+        </Logger>
+        <Logger name="org.springframework.security" level="INFO" additivity="false">
+            <AppenderRef ref="console"/>
+        </Logger>
+        <Root level="WARN">
+            <AppenderRef ref="console"/>
+        </Root>
+    </Loggers>
+</Configuration>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.go.seoul.localtax.login.mapper.LoginMapper">
+
+    <select id="selectLoginVOById"
+            parameterType="string"
+            resultType="kr.go.seoul.localtax.login.vo.LoginVO">
+        SELECT USER_ID     AS userId,
+               PASSWORD    AS password,
+               USER_NM     AS userNm,
+               EMAIL       AS email,
+               TEL_NO      AS telNo,
+               AUTHOR_CODE AS authorCode,
+               USE_AT      AS useAt,
+               LOGIN_FAIL_CNT AS loginFailCnt,
+               LAST_LOGIN_DT  AS lastLoginDt
+          FROM LOCALTAX_USER
+         WHERE USER_ID = #{userId}
+    </select>
+
+    <update id="updateLoginFailCnt"
+            parameterType="kr.go.seoul.localtax.login.vo.LoginVO">
+        UPDATE LOCALTAX_USER
+           SET LOGIN_FAIL_CNT = LOGIN_FAIL_CNT + 1
+         WHERE USER_ID = #{userId}
+    </update>
+
+    <update id="updateLoginSuccess"
+            parameterType="kr.go.seoul.localtax.login.vo.LoginVO">
+        UPDATE LOCALTAX_USER
+           SET LOGIN_FAIL_CNT = 0
+             , LAST_LOGIN_DT  = #{lastLoginDt}
+         WHERE USER_ID = #{userId}
+    </update>
+
+</mapper>

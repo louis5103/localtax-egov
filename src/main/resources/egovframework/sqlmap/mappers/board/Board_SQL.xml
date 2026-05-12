@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.go.seoul.localtax.board.mapper.BoardMapper">
+
+    <sql id="boardColumns">
+        NTT_NO    AS nttNo,
+        BBS_ID    AS bbsId,
+        NTT_SJ    AS nttSj,
+        NTT_CN    AS nttCn,
+        NTC_AT    AS ntcAt,
+        NTC_BGNDE AS ntcBgnde,
+        NTC_ENDDE AS ntcEndde,
+        READ_CNT  AS readCnt,
+        USE_AT    AS useAt,
+        RGTR_ID   AS rgtrId,
+        MDFR_ID   AS mdfrId,
+        CAST(REG_DT AS VARCHAR)  AS regDt,
+        CAST(UPDT_DT AS VARCHAR) AS updtDt
+    </sql>
+
+    <select id="selectBoardList"
+            parameterType="kr.go.seoul.localtax.board.vo.BoardVO"
+            resultType="kr.go.seoul.localtax.board.vo.BoardVO">
+        SELECT <include refid="boardColumns"/>
+          FROM LOCALTAX_BOARD
+         WHERE USE_AT = 'Y'
+           AND BBS_ID = #{bbsId}
+        <if test="searchCondition == '01' and searchKeyword != null and searchKeyword != ''">
+           AND NTT_SJ LIKE CONCAT('%', #{searchKeyword}, '%')
+        </if>
+        <if test="searchCondition == '02' and searchKeyword != null and searchKeyword != ''">
+           AND RGTR_ID = #{searchKeyword}
+        </if>
+         ORDER BY NTC_AT DESC, REG_DT DESC
+         LIMIT #{lastIndex} OFFSET #{firstIndex}
+    </select>
+
+    <select id="selectBoardTotCnt"
+            parameterType="kr.go.seoul.localtax.board.vo.BoardVO"
+            resultType="int">
+        SELECT COUNT(*)
+          FROM LOCALTAX_BOARD
+         WHERE USE_AT = 'Y'
+           AND BBS_ID = #{bbsId}
+        <if test="searchCondition == '01' and searchKeyword != null and searchKeyword != ''">
+           AND NTT_SJ LIKE CONCAT('%', #{searchKeyword}, '%')
+        </if>
+    </select>
+
+    <select id="selectBoard"
+            parameterType="kr.go.seoul.localtax.board.vo.BoardVO"
+            resultType="kr.go.seoul.localtax.board.vo.BoardVO">
+        SELECT <include refid="boardColumns"/>
+          FROM LOCALTAX_BOARD
+         WHERE NTT_NO = #{nttNo}
+           AND USE_AT = 'Y'
+    </select>
+
+    <insert id="insertBoard"
+            parameterType="kr.go.seoul.localtax.board.vo.BoardVO">
+        INSERT INTO LOCALTAX_BOARD (
+            NTT_NO, BBS_ID, NTT_SJ, NTT_CN, NTC_AT,
+            NTC_BGNDE, NTC_ENDDE, USE_AT, RGTR_ID, MDFR_ID
+        ) VALUES (
+            #{nttNo}, #{bbsId}, #{nttSj}, #{nttCn}, #{ntcAt},
+            #{ntcBgnde}, #{ntcEndde}, 'Y', #{rgtrId}, #{rgtrId}
+        )
+    </insert>
+
+    <update id="updateBoard"
+            parameterType="kr.go.seoul.localtax.board.vo.BoardVO">
+        UPDATE LOCALTAX_BOARD
+           SET NTT_SJ    = #{nttSj}
+             , NTT_CN    = #{nttCn}
+             , NTC_AT    = #{ntcAt}
+             , NTC_BGNDE = #{ntcBgnde}
+             , NTC_ENDDE = #{ntcEndde}
+             , MDFR_ID   = #{mdfrId}
+             , UPDT_DT   = CURRENT_TIMESTAMP
+         WHERE NTT_NO = #{nttNo}
+    </update>
+
+    <update id="updateReadCnt" parameterType="string">
+        UPDATE LOCALTAX_BOARD
+           SET READ_CNT = READ_CNT + 1
+         WHERE NTT_NO = #{nttNo}
+    </update>
+
+    <update id="deleteBoard"
+            parameterType="kr.go.seoul.localtax.board.vo.BoardVO">
+        UPDATE LOCALTAX_BOARD
+           SET USE_AT  = 'N'
+             , MDFR_ID = #{mdfrId}
+             , UPDT_DT = CURRENT_TIMESTAMP
+         WHERE NTT_NO = #{nttNo}
+    </update>
+
+</mapper>

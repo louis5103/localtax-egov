@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="
+           http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- H2 인메모리 DataSource (개발용, 운영 시 Oracle로 교체) -->
+    <bean id="dataSource" class="org.apache.commons.dbcp2.BasicDataSource" destroy-method="close">
+        <property name="driverClassName" value="org.h2.Driver"/>
+        <property name="url" value="jdbc:h2:mem:localtaxdb;DB_CLOSE_DELAY=-1;MODE=MySQL;INIT=RUNSCRIPT FROM 'classpath:sql/schema-h2.sql'"/>
+        <property name="username"    value="sa"/>
+        <property name="password"    value=""/>
+        <property name="initialSize" value="3"/>
+        <property name="maxTotal"    value="10"/>
+        <property name="validationQuery" value="SELECT 1"/>
+        <property name="testOnBorrow"    value="true"/>
+    </bean>
+
+</beans>

@@ -1,0 +1,96 @@
+/* 공통 스타일 */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Malgun Gothic', sans-serif; font-size: 14px; color: #333; background: #f4f6f8; }
+
+/* 헤더 */
+#header { background: #1a4b8c; color: white; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
+#header .logo { font-size: 18px; font-weight: bold; }
+#header .user-info { font-size: 13px; }
+#header .user-info a { color: #aed6ff; text-decoration: none; }
+
+/* GNB */
+#gnb { background: #2c6fad; padding: 0 20px; }
+#gnb ul { list-style: none; display: flex; }
+#gnb ul li a { display: block; color: white; padding: 10px 20px; text-decoration: none; font-size: 14px; }
+#gnb ul li a:hover { background: #1a4b8c; }
+
+/* 콘텐츠 */
+#content-wrap { padding: 20px; min-height: calc(100vh - 180px); }
+.content { background: white; padding: 20px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.page-title { font-size: 18px; font-weight: bold; color: #1a4b8c; border-bottom: 2px solid #1a4b8c; padding-bottom: 10px; margin-bottom: 16px; }
+
+/* 폼 요소 */
+.form-control { width: 100%; padding: 6px 10px; border: 1px solid #ccc; border-radius: 3px; font-size: 14px; }
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; margin-bottom: 4px; font-weight: bold; }
+.required { color: red; }
+
+/* 버튼 */
+.btn { display: inline-block; padding: 7px 16px; border: 1px solid #ccc; border-radius: 3px; cursor: pointer; text-decoration: none; font-size: 13px; background: #fff; color: #333; }
+.btn-primary { background: #1a4b8c; color: white; border-color: #1a4b8c; }
+.btn-danger  { background: #c0392b; color: white; border-color: #c0392b; }
+.btn-secondary { background: #6c757d; color: white; border-color: #6c757d; }
+.btn-search  { background: #2c6fad; color: white; border-color: #2c6fad; }
+.btn-block   { display: block; width: 100%; }
+.btn-area    { margin-top: 16px; text-align: center; }
+
+/* 검색 */
+.search-box { display: flex; gap: 8px; margin-bottom: 16px; align-items: center; flex-wrap: wrap; }
+.search-box .form-control { width: auto; }
+
+/* 테이블 */
+.list-table { width: 100%; border-collapse: collapse; }
+.list-table th, .list-table td { border: 1px solid #ddd; padding: 8px 10px; text-align: center; }
+.list-table th { background: #f0f4f8; font-weight: bold; color: #333; }
+.list-table td.text-left { text-align: left; }
+.list-table td.num { text-align: right; }
+.list-table .no-data { padding: 30px; color: #999; }
+.list-table a { color: #1a4b8c; text-decoration: none; }
+
+.detail-table { width: 100%; border-collapse: collapse; }
+.detail-table th, .detail-table td { border: 1px solid #ddd; padding: 10px 12px; }
+.detail-table th { background: #f0f4f8; width: 15%; font-weight: bold; }
+.detail-table td.highlight { background: #fff8e1; font-size: 16px; }
+.content-area pre { white-space: pre-wrap; word-break: break-all; }
+
+.form-table { width: 100%; border-collapse: collapse; }
+.form-table th, .form-table td { border: 1px solid #ddd; padding: 8px 12px; }
+.form-table th { background: #f0f4f8; width: 15%; font-weight: bold; }
+
+/* 배지 */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; background: #6c757d; color: white; }
+.badge-success { background: #27ae60; }
+.badge-danger  { background: #c0392b; }
+
+/* 페이징 */
+.paging { text-align: center; margin: 16px 0 8px; }
+.paging a, .paging span { display: inline-block; margin: 0 2px; padding: 5px 10px; border: 1px solid #ddd; border-radius: 3px; font-size: 13px; text-decoration: none; color: #333; }
+.paging .current { background: #1a4b8c; color: white; border-color: #1a4b8c; }
+.total-cnt { text-align: right; font-size: 13px; color: #666; }
+
+/* 알림 */
+.alert { padding: 10px 14px; border-radius: 4px; margin-bottom: 12px; }
+.alert-error { background: #fdecea; color: #c0392b; border: 1px solid #e74c3c; }
+.alert-info  { background: #e8f4f8; color: #1a4b8c; border: 1px solid #2980b9; }
+.alert-success { background: #eafaf1; color: #1e8449; border: 1px solid #27ae60; }
+
+/* 로그인 */
+.login-page { background: #e8edf2; }
+.login-wrap { display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+.login-box { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.15); width: 360px; }
+.login-title { font-size: 16px; text-align: center; color: #1a4b8c; margin-bottom: 24px; line-height: 1.4; }
+.login-form .form-control { margin-bottom: 12px; }
+.login-hint { text-align: center; margin-top: 12px; color: #999; }
+
+/* 대시보드 */
+.dashboard { display: flex; gap: 16px; margin-top: 10px; }
+.card { background: #f8fbff; border: 1px solid #d0e4f7; border-radius: 6px; padding: 20px; flex: 1; }
+.card h3 { color: #1a4b8c; margin-bottom: 10px; }
+.card a { color: #2c6fad; }
+
+/* 푸터 */
+#footer { text-align: center; padding: 12px; background: #e8edf2; color: #888; font-size: 12px; }
+
+/* 에러 */
+.error-box { background: #fdecea; border: 1px solid #e74c3c; border-radius: 4px; padding: 20px; margin-top: 20px; }
+.error-title { color: #c0392b; border-color: #c0392b; }

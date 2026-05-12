@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.go.seoul.localtax.tax.mapper.TaxLdgMapper">
+
+    <!--
+    H2 호환 페이징: LIMIT #{lastIndex} OFFSET #{firstIndex}
+    Oracle 전환 시 아래 주석의 ROWNUM 방식으로 교체:
+
+    SELECT * FROM (
+        SELECT ROWNUM RN, INNER.* FROM (SELECT ... ORDER BY ...) INNER
+        WHERE ROWNUM <= #{lastIndex}
+    ) WHERE RN > #{firstIndex}
+    -->
+
+    <sql id="taxLdgColumns">
+        A.TAX_LDG_NO   AS taxLdgNo,
+        A.TXPR_NO      AS txprNo,
+        A.TXPR_NM      AS txprNm,
+        A.TXPR_ADDR    AS txprAddr,
+        A.TXPR_TELNO   AS txprTelno,
+        A.TAX_ITEM_CD  AS taxItemCd,
+        B.CODE_NM      AS taxItemNm,
+        A.TAX_YR       AS taxYr,
+        A.TAX_TERM_CD  AS taxTermCd,
+        A.TAX_STD_AMT  AS taxStdAmt,
+        A.TAX_RATE     AS taxRate,
+        A.CALC_TAX_AMT AS calcTaxAmt,
+        A.RDCT_AMT     AS rdctAmt,
+        A.ASSM_TAX_AMT AS assmTaxAmt,
+        A.DUE_DT       AS dueDt,
+        A.PROC_STAT_CD AS procStatCd,
+        C.CODE_NM      AS procStatNm,
+        A.RGTR_ID      AS rgtrId,
+        CAST(A.REG_DT AS VARCHAR) AS regDt,
+        A.MDFR_ID      AS mdfrId,
+        CAST(A.UPDT_DT AS VARCHAR) AS updtDt
+    </sql>
+
+    <select id="selectTaxLdgList"
+            parameterType="kr.go.seoul.localtax.tax.vo.TaxLdgVO"
+            resultType="kr.go.seoul.localtax.tax.vo.TaxLdgVO">
+        SELECT <include refid="taxLdgColumns"/>
+          FROM LOCALTAX_LDG A
+          LEFT JOIN COMTCCMMNDETAILCODE B
+            ON B.CODE_ID = 'TAX_ITEM' AND B.CODE = A.TAX_ITEM_CD
+          LEFT JOIN COMTCCMMNDETAILCODE C
+            ON C.CODE_ID = 'PROC_STAT' AND C.CODE = A.PROC_STAT_CD
+         WHERE A.PROC_STAT_CD != '03'
+        <if test="searchTaxYr != null and searchTaxYr != ''">
+           AND A.TAX_YR = #{searchTaxYr}
+        </if>
+        <if test="searchFromDt != null and searchFromDt != ''">
+           AND CAST(A.REG_DT AS VARCHAR) >= #{searchFromDt}
+        </if>
+        <if test="searchToDt != null and searchToDt != ''">
+           AND CAST(A.REG_DT AS VARCHAR) &lt;= #{searchToDt}
+        </if>
+        <choose>
+            <when test="searchCondition == '01' and searchKeyword != null and searchKeyword != ''">
+           AND A.TAX_LDG_NO = #{searchKeyword}
+            </when>
+            <when test="searchCondition == '02' and searchKeyword != null and searchKeyword != ''">
+           AND A.TXPR_NM LIKE CONCAT('%', #{searchKeyword}, '%')
+            </when>
+            <when test="searchCondition == '03' and searchKeyword != null and searchKeyword != ''">
+           AND A.TXPR_NO = #{searchKeyword}
+            </when>
+        </choose>
+         ORDER BY A.REG_DT DESC
+         LIMIT #{lastIndex} OFFSET #{firstIndex}
+    </select>
+
+    <select id="selectTaxLdgTotCnt"
+            parameterType="kr.go.seoul.localtax.tax.vo.TaxLdgVO"
+            resultType="int">
+        SELECT COUNT(*)
+          FROM LOCALTAX_LDG A
+         WHERE A.PROC_STAT_CD != '03'
+        <if test="searchTaxYr != null and searchTaxYr != ''">
+           AND A.TAX_YR = #{searchTaxYr}
+        </if>
+        <choose>
+            <when test="searchCondition == '01' and searchKeyword != null and searchKeyword != ''">
+           AND A.TAX_LDG_NO = #{searchKeyword}
+            </when>
+            <when test="searchCondition == '02' and searchKeyword != null and searchKeyword != ''">
+           AND A.TXPR_NM LIKE CONCAT('%', #{searchKeyword}, '%')
+            </when>
+        </choose>
+    </select>
+
+    <select id="selectTaxLdg"
+            parameterType="kr.go.seoul.localtax.tax.vo.TaxLdgVO"
+            resultType="kr.go.seoul.localtax.tax.vo.TaxLdgVO">
+        SELECT <include refid="taxLdgColumns"/>
+          FROM LOCALTAX_LDG A
+          LEFT JOIN COMTCCMMNDETAILCODE B
+            ON B.CODE_ID = 'TAX_ITEM' AND B.CODE = A.TAX_ITEM_CD
+          LEFT JOIN COMTCCMMNDETAILCODE C
+            ON C.CODE_ID = 'PROC_STAT' AND C.CODE = A.PROC_STAT_CD
+         WHERE A.TAX_LDG_NO = #{taxLdgNo}
+    </select>
+
+    <insert id="insertTaxLdg"
+            parameterType="kr.go.seoul.localtax.tax.vo.TaxLdgVO">
+        INSERT INTO LOCALTAX_LDG (
+            TAX_LDG_NO, TXPR_NO, TXPR_NM, TXPR_ADDR, TXPR_TELNO,
+            TAX_ITEM_CD, TAX_YR, TAX_TERM_CD,
+            TAX_STD_AMT, TAX_RATE, CALC_TAX_AMT, RDCT_AMT, ASSM_TAX_AMT,
+            DUE_DT, PROC_STAT_CD, RGTR_ID, MDFR_ID
+        ) VALUES (
+            #{taxLdgNo}, #{txprNo}, #{txprNm}, #{txprAddr}, #{txprTelno},
+            #{taxItemCd}, #{taxYr}, #{taxTermCd},
+            #{taxStdAmt}, #{taxRate}, #{calcTaxAmt}, #{rdctAmt}, #{assmTaxAmt},
+            #{dueDt}, #{procStatCd}, #{rgtrId}, #{rgtrId}
+        )
+    </insert>
+
+    <update id="updateTaxLdg"
+            parameterType="kr.go.seoul.localtax.tax.vo.TaxLdgVO">
+        UPDATE LOCALTAX_LDG
+           <set>
+               <if test="txprNm    != null">TXPR_NM     = #{txprNm},</if>
+               <if test="txprAddr  != null">TXPR_ADDR   = #{txprAddr},</if>
+               <if test="txprTelno != null">TXPR_TELNO  = #{txprTelno},</if>
+               <if test="taxItemCd != null">TAX_ITEM_CD = #{taxItemCd},</if>
+               <if test="taxStdAmt != null">TAX_STD_AMT = #{taxStdAmt},</if>
+               <if test="taxRate   != null">TAX_RATE    = #{taxRate},</if>
+               <if test="calcTaxAmt != null">CALC_TAX_AMT = #{calcTaxAmt},</if>
+               <if test="rdctAmt   != null">RDCT_AMT    = #{rdctAmt},</if>
+               <if test="assmTaxAmt != null">ASSM_TAX_AMT = #{assmTaxAmt},</if>
+               <if test="dueDt     != null">DUE_DT      = #{dueDt},</if>
+               MDFR_ID  = #{mdfrId},
+               UPDT_DT  = CURRENT_TIMESTAMP
+           </set>
+         WHERE TAX_LDG_NO = #{taxLdgNo}
+    </update>
+
+    <update id="updateTaxLdgStatCd"
+            parameterType="kr.go.seoul.localtax.tax.vo.TaxLdgVO">
+        UPDATE LOCALTAX_LDG
+           SET PROC_STAT_CD = #{procStatCd}
+             , MDFR_ID      = #{mdfrId}
+             , UPDT_DT      = CURRENT_TIMESTAMP
+         WHERE TAX_LDG_NO = #{taxLdgNo}
+    </update>
+
+</mapper>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xsi:schemaLocation="
+           http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/context
+           http://www.springframework.org/schema/context/spring-context.xsd">
+
+    <!-- globals.properties 플레이스홀더 활성화 -->
+    <context:property-placeholder
+        location="classpath:/egovframework/egovProps/globals.properties"
+        ignore-unresolvable="true"/>
+
+    <!--
+    [핵심] eGovFrame 4.x EgovPropertyServiceImpl 경로:
+      org.egovframe.rte.fdl.property.impl.EgovPropertyServiceImpl
+    -->
+    <bean name="propertiesService"
+          class="org.egovframe.rte.fdl.property.impl.EgovPropertyServiceImpl"
+          destroy-method="destroy">
+        <property name="properties">
+            <map>
+                <entry key="Globals.pageUnit"       value="${Globals.pageUnit}"/>
+                <entry key="Globals.pageSize"       value="${Globals.pageSize}"/>
+                <entry key="Globals.fileStorePath"  value="${Globals.fileStorePath}"/>
+                <entry key="Globals.systemName"     value="${Globals.systemName}"/>
+            </map>
+        </property>
+    </bean>
+
+    <!-- 메시지 소스 (다국어 + 오류 메시지) -->
+    <bean id="messageSource"
+          class="org.springframework.context.support.ReloadableResourceBundleMessageSource">
+        <property name="basenames">
+            <list>
+                <value>classpath:/egovframework/message/message-common</value>
+                <value>classpath:/egovframework/message/message-tax</value>
+                <!-- eGovFrame 4.x 런타임 메시지 경로 (3.x와 다름) -->
+                <value>classpath:/org/egovframe/rte/fdl/idgnr/messages/idgnr</value>
+                <value>classpath:/org/egovframe/rte/fdl/property/messages/properties</value>
+            </list>
+        </property>
+        <property name="cacheSeconds" value="60"/>
+        <property name="defaultEncoding" value="UTF-8"/>
+    </bean>
+
+</beans>

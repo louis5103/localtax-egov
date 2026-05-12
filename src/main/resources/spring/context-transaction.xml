@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xmlns:aop="http://www.springframework.org/schema/aop"
+       xsi:schemaLocation="
+           http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/tx
+           http://www.springframework.org/schema/tx/spring-tx.xsd
+           http://www.springframework.org/schema/aop
+           http://www.springframework.org/schema/aop/spring-aop.xsd">
+
+    <bean id="txManager"
+          class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
+        <property name="dataSource" ref="dataSource"/>
+    </bean>
+
+    <!-- @Transactional 어노테이션 활성화 -->
+    <tx:annotation-driven transaction-manager="txManager"/>
+
+    <!-- AOP 선언적 트랜잭션 (ServiceImpl 전체에 일괄 적용) -->
+    <tx:advice id="txAdvice" transaction-manager="txManager">
+        <tx:attributes>
+            <tx:method name="insert*"  propagation="REQUIRED" rollback-for="Exception"/>
+            <tx:method name="update*"  propagation="REQUIRED" rollback-for="Exception"/>
+            <tx:method name="delete*"  propagation="REQUIRED" rollback-for="Exception"/>
+            <tx:method name="save*"    propagation="REQUIRED" rollback-for="Exception"/>
+            <tx:method name="process*" propagation="REQUIRED" rollback-for="Exception"/>
+            <tx:method name="select*"  propagation="REQUIRED" read-only="true"/>
+            <tx:method name="get*"     propagation="REQUIRED" read-only="true"/>
+            <tx:method name="find*"    propagation="REQUIRED" read-only="true"/>
+            <tx:method name="list*"    propagation="REQUIRED" read-only="true"/>
+            <tx:method name="calc*"    propagation="REQUIRED" read-only="true"/>
+            <tx:method name="*"        propagation="REQUIRED" rollback-for="Exception"/>
+        </tx:attributes>
+    </tx:advice>
+
+    <aop:config>
+        <aop:pointcut id="serviceOp"
+            expression="execution(* kr.go.seoul.localtax..*ServiceImpl.*(..))"/>
+        <aop:advisor advice-ref="txAdvice" pointcut-ref="serviceOp"/>
+    </aop:config>
+
+</beans>

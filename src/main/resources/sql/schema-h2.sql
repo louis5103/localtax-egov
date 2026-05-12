@@ -1,0 +1,154 @@
+-- =====================================================================
+-- H2 스키마 (개발환경용)
+-- INIT=RUNSCRIPT FROM 'classpath:sql/schema-h2.sql' 로 자동 실행됨
+-- Oracle 전환 시: src/main/resources/sql/schema-oracle.sql 참고
+-- =====================================================================
+
+-- ID Generator 시퀀스 테이블 (eGovFrame EgovTableIdGnrServiceImpl 필수)
+CREATE TABLE IF NOT EXISTS COMTECOPSEQ (
+    TABLE_NAME  VARCHAR(20)  NOT NULL,
+    NEXT_ID     BIGINT       NOT NULL DEFAULT 1,
+    PRIMARY KEY (TABLE_NAME)
+);
+
+-- MERGE INTO: 이미 존재하면 그냥 두고, 없으면 삽입 (H2 표준 문법)
+MERGE INTO COMTECOPSEQ (TABLE_NAME, NEXT_ID) KEY (TABLE_NAME)
+    VALUES ('BOARD',   1);
+MERGE INTO COMTECOPSEQ (TABLE_NAME, NEXT_ID) KEY (TABLE_NAME)
+    VALUES ('TAX_LDG', 1);
+
+-- 공통코드 그룹 (eGovFrame 공통컴포넌트 COMTCCMMNCODE 동일 구조)
+CREATE TABLE IF NOT EXISTS COMTCCMMNCODE (
+    CODE_ID     VARCHAR(30)  NOT NULL,
+    CODE_ID_NM  VARCHAR(60)  NOT NULL,
+    USE_AT      CHAR(1)      DEFAULT 'Y',
+    PRIMARY KEY (CODE_ID)
+);
+
+-- 공통코드 상세 (COMTCCMMNDETAILCODE)
+CREATE TABLE IF NOT EXISTS COMTCCMMNDETAILCODE (
+    CODE_ID   VARCHAR(30)  NOT NULL,
+    CODE      VARCHAR(20)  NOT NULL,
+    CODE_NM   VARCHAR(60)  NOT NULL,
+    CODE_DC   VARCHAR(200),
+    USE_AT    CHAR(1)      DEFAULT 'Y',
+    SORT_ORDR INT          DEFAULT 0,
+    PRIMARY KEY (CODE_ID, CODE)
+);
+
+-- 세목코드
+MERGE INTO COMTCCMMNCODE  KEY(CODE_ID) VALUES ('TAX_ITEM', '세목코드', 'Y');
+MERGE INTO COMTCCMMNDETAILCODE KEY(CODE_ID, CODE) VALUES ('TAX_ITEM', '01', '재산세',   '부동산 재산세', 'Y', 1);
+MERGE INTO COMTCCMMNDETAILCODE KEY(CODE_ID, CODE) VALUES ('TAX_ITEM', '02', '자동차세', '자동차 보유세', 'Y', 2);
+MERGE INTO COMTCCMMNDETAILCODE KEY(CODE_ID, CODE) VALUES ('TAX_ITEM', '03', '주민세',   '주민세',        'Y', 3);
+MERGE INTO COMTCCMMNDETAILCODE KEY(CODE_ID, CODE) VALUES ('TAX_ITEM', '04', '취득세',   '부동산 취득세', 'Y', 4);
+
+-- 처리상태코드
+MERGE INTO COMTCCMMNCODE  KEY(CODE_ID) VALUES ('PROC_STAT', '처리상태코드', 'Y');
+MERGE INTO COMTCCMMNDETAILCODE KEY(CODE_ID, CODE) VALUES ('PROC_STAT', '01', '부과',     '과세 부과됨',   'Y', 1);
+MERGE INTO COMTCCMMNDETAILCODE KEY(CODE_ID, CODE) VALUES ('PROC_STAT', '02', '납부완료', '납부 완료',     'Y', 2);
+MERGE INTO COMTCCMMNDETAILCODE KEY(CODE_ID, CODE) VALUES ('PROC_STAT', '03', '취소',     '과세 취소',     'Y', 3);
+MERGE INTO COMTCCMMNDETAILCODE KEY(CODE_ID, CODE) VALUES ('PROC_STAT', '04', '체납',     '납부기한 초과', 'Y', 4);
+
+-- 사용자 테이블
+CREATE TABLE IF NOT EXISTS LOCALTAX_USER (
+    USER_ID        VARCHAR(20)  NOT NULL,
+    PASSWORD       VARCHAR(200) NOT NULL,
+    USER_NM        VARCHAR(100) NOT NULL,
+    EMAIL          VARCHAR(100),
+    TEL_NO         VARCHAR(20),
+    AUTHOR_CODE    VARCHAR(20)  DEFAULT 'ROLE_USER',
+    USE_AT         CHAR(1)      DEFAULT 'Y',
+    LOGIN_FAIL_CNT INT          DEFAULT 0,
+    LAST_LOGIN_DT  VARCHAR(20),
+    RGTR_ID        VARCHAR(20),
+    REG_DT         TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (USER_ID)
+);
+
+-- 테스트 계정 (BCrypt: admin / admin1234)
+MERGE INTO LOCALTAX_USER KEY(USER_ID) VALUES (
+    'admin',
+    '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBpwTTyU7Xhuxm',
+    '시스템관리자', 'admin@seoul.go.kr', '02-1234-0000',
+    'ROLE_ADMIN', 'Y', 0, NULL, 'SYSTEM', CURRENT_TIMESTAMP
+);
+-- 테스트 계정 (BCrypt: testuser / user1234)
+MERGE INTO LOCALTAX_USER KEY(USER_ID) VALUES (
+    'testuser',
+    '$2a$10$B8/.fKGPjJuogeKC8sQNS.7fSrJYhWj4.aYJhLjOSbabH7l/9R.Pu',
+    '테스트사용자', 'test@seoul.go.kr', '02-1234-5678',
+    'ROLE_USER', 'Y', 0, NULL, 'SYSTEM', CURRENT_TIMESTAMP
+);
+
+-- 게시판 테이블
+CREATE TABLE IF NOT EXISTS LOCALTAX_BOARD (
+    NTT_NO    VARCHAR(20)  NOT NULL,
+    BBS_ID    VARCHAR(20)  DEFAULT 'NOTICE',
+    NTT_SJ    VARCHAR(200) NOT NULL,
+    NTT_CN    CLOB,
+    NTC_AT    CHAR(1)      DEFAULT 'N',
+    NTC_BGNDE VARCHAR(8),
+    NTC_ENDDE VARCHAR(8),
+    READ_CNT  INT          DEFAULT 0,
+    USE_AT    CHAR(1)      DEFAULT 'Y',
+    RGTR_ID   VARCHAR(20),
+    REG_DT    TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+    MDFR_ID   VARCHAR(20),
+    UPDT_DT   TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (NTT_NO)
+);
+
+MERGE INTO LOCALTAX_BOARD KEY(NTT_NO) VALUES (
+    'BRD0000000001', 'NOTICE', '2024년도 재산세 부과 안내',
+    '2024년 재산세 1기분 부과 안내입니다. 납부기한을 확인하여 주시기 바랍니다.',
+    'Y', '20240601', '20240731', 0, 'Y',
+    'admin', CURRENT_TIMESTAMP, 'admin', CURRENT_TIMESTAMP
+);
+MERGE INTO LOCALTAX_BOARD KEY(NTT_NO) VALUES (
+    'BRD0000000002', 'NOTICE', '자동차세 납부기한 안내',
+    '자동차세 납부기한을 반드시 지켜주시기 바랍니다.',
+    'N', NULL, NULL, 5, 'Y',
+    'admin', CURRENT_TIMESTAMP, 'admin', CURRENT_TIMESTAMP
+);
+
+-- 과세대장 테이블
+CREATE TABLE IF NOT EXISTS LOCALTAX_LDG (
+    TAX_LDG_NO   VARCHAR(20)  NOT NULL,
+    TXPR_NO      VARCHAR(20),
+    TXPR_NM      VARCHAR(100) NOT NULL,
+    TXPR_ADDR    VARCHAR(300),
+    TXPR_TELNO   VARCHAR(20),
+    TAX_ITEM_CD  CHAR(2)      NOT NULL,
+    TAX_YR       CHAR(4)      NOT NULL,
+    TAX_TERM_CD  CHAR(2)      NOT NULL,
+    TAX_STD_AMT  BIGINT       DEFAULT 0,
+    TAX_RATE     DECIMAL(8,6) DEFAULT 0,
+    CALC_TAX_AMT BIGINT       DEFAULT 0,
+    RDCT_AMT     BIGINT       DEFAULT 0,
+    ASSM_TAX_AMT BIGINT       DEFAULT 0,
+    DUE_DT       VARCHAR(10),
+    PROC_STAT_CD CHAR(2)      DEFAULT '01',
+    RGTR_ID      VARCHAR(20),
+    REG_DT       TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+    MDFR_ID      VARCHAR(20),
+    UPDT_DT      TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (TAX_LDG_NO)
+);
+
+MERGE INTO LOCALTAX_LDG KEY(TAX_LDG_NO) VALUES (
+    'TLG0000000001', 'TXPR001', '홍길동',
+    '서울시 종로구 세종대로 100', '02-1234-5678',
+    '01', '2024', '01',
+    100000000, 0.010000, 1000000, 100000, 900000,
+    '2024-07-31', '01',
+    'admin', CURRENT_TIMESTAMP, 'admin', CURRENT_TIMESTAMP
+);
+MERGE INTO LOCALTAX_LDG KEY(TAX_LDG_NO) VALUES (
+    'TLG0000000002', 'TXPR002', '이순신',
+    '서울시 중구 을지로 200', '02-9876-5432',
+    '02', '2024', '00',
+    5000000, 0.020000, 100000, 0, 100000,
+    '2024-06-30', '02',
+    'admin', CURRENT_TIMESTAMP, 'admin', CURRENT_TIMESTAMP
+);

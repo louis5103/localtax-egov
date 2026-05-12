@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:mvc="http://www.springframework.org/schema/mvc"
+       xsi:schemaLocation="
+           http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/context
+           http://www.springframework.org/schema/context/spring-context.xsd
+           http://www.springframework.org/schema/mvc
+           http://www.springframework.org/schema/mvc/spring-mvc.xsd">
+
+    <!-- @Controller만 스캔 -->
+    <context:component-scan base-package="kr.go.seoul.localtax">
+        <context:include-filter  type="annotation" expression="org.springframework.stereotype.Controller"/>
+        <context:exclude-filter  type="annotation" expression="org.springframework.stereotype.Service"/>
+        <context:exclude-filter  type="annotation" expression="org.springframework.stereotype.Repository"/>
+    </context:component-scan>
+
+    <mvc:annotation-driven>
+        <mvc:message-converters>
+            <bean class="org.springframework.http.converter.StringHttpMessageConverter">
+                <property name="supportedMediaTypes">
+                    <list>
+                        <value>text/html;charset=UTF-8</value>
+                        <value>application/json;charset=UTF-8</value>
+                    </list>
+                </property>
+            </bean>
+            <bean class="org.springframework.http.converter.json.MappingJackson2HttpMessageConverter">
+                <property name="supportedMediaTypes">
+                    <list><value>application/json;charset=UTF-8</value></list>
+                </property>
+            </bean>
+        </mvc:message-converters>
+    </mvc:annotation-driven>
+
+    <!-- JSP ViewResolver -->
+    <bean id="viewResolver"
+          class="org.springframework.web.servlet.view.InternalResourceViewResolver">
+        <property name="prefix" value="/WEB-INF/jsp/"/>
+        <property name="suffix" value=".jsp"/>
+    </bean>
+
+    <!-- eGovFrame 페이지 태그 지원 -->
+    <bean id="paginationManager"
+          class="org.egovframe.rte.ptl.mvc.tags.ui.pagination.DefaultPaginationManager">
+        <property name="rendererType">
+            <map>
+                <entry key="default">
+                    <bean class="org.egovframe.rte.ptl.mvc.tags.ui.pagination.DefaultPaginationRenderer"/>
+                </entry>
+            </map>
+        </property>
+    </bean>
+
+    <!-- 공통 예외 처리기 -->
+    <bean class="kr.go.seoul.localtax.common.exception.EgovComExceptionResolver"/>
+
+    <!-- 인터셉터 -->
+    <mvc:interceptors>
+        <mvc:interceptor>
+            <mvc:mapping path="/**/*.do"/>
+            <mvc:exclude-mapping path="/login.do"/>
+            <mvc:exclude-mapping path="/login_proc.do"/>
+            <mvc:exclude-mapping path="/logout.do"/>
+            <mvc:exclude-mapping path="/code/**"/>
+            <bean class="kr.go.seoul.localtax.common.interceptor.LoginCheckInterceptor"/>
+        </mvc:interceptor>
+        <mvc:interceptor>
+            <mvc:mapping path="/**/*.do"/>
+            <bean class="kr.go.seoul.localtax.common.interceptor.LogInterceptor"/>
+        </mvc:interceptor>
+    </mvc:interceptors>
+
+    <!-- 정적 리소스 -->
+    <mvc:resources mapping="/resources/**" location="/resources/"/>
+
+</beans>
